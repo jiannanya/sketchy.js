@@ -1,7 +1,7 @@
 {
-  "name": "sketchy-js",
-  "version": "1.0.0",
-  "description": "轻量级手绘风格 Canvas 渲染库",
+  "name": "sketchy",
+  "version": "1.1.0",
+  "description": "零依赖轻量级手绘风格 Canvas 渲染库",
   "main": "sketchy.js",
   "types": "sketchy.d.ts",
   "files": [
@@ -9,20 +9,20 @@
     "sketchy.d.ts"
   ],
   "scripts": {
-    "test": "echo \"open index.html in browser\""
+    "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [
-    "hand-drawn",
-    "sketchy",
     "canvas",
+    "hand-drawn",
     "rough",
-    "doodle",
-    "zero-dependency"
+    "sketchy",
+    "drawing",
+    "visualization"
   ],
   "author": "",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": ""
+    "url": "https://github.com/jiannaya/sketchy.git"
   }
 }

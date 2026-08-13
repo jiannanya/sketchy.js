@@ -1,5 +1,5 @@
 /**
- * sketchy.js v1.0.0 - TypeScript Definitions
+ * sketchy.js v1.1.0 - TypeScript Definitions
  */
 
 declare namespace sketchy {
@@ -9,7 +9,9 @@ declare namespace sketchy {
     stroke?: string;
     /** 描边粗细，默认 2 */
     strokeWidth?: number;
-    /** 填充颜色，默认 null（不填充） */
+    /** 描边绘制遍数（多冲程效果），默认 2 */
+    strokePasses?: number;
+    /** 填充颜色，默认 null（不填充）。可为任意 CSS 颜色或 'none'/'transparent' */
     fill?: string | null;
     /** 填充样式：'solid' | 'hachure' | 'cross-hatch' | 'zigzag' | 'dots' */
     fillStyle?: 'solid' | 'hachure' | 'cross-hatch' | 'zigzag' | 'dots';
@@ -32,6 +34,9 @@ declare namespace sketchy {
   class Sketchy {
     constructor(canvas: HTMLCanvasElement | CanvasRenderingContext2D, defaults?: Options);
 
+    /** 更新默认配置 */
+    setOptions(options: Options): void;
+
     /** 手绘直线 */
     line(x1: number, y1: number, x2: number, y2: number, options?: Options): void;
 
@@ -47,15 +52,18 @@ declare namespace sketchy {
     /** 手绘多边形 */
     polygon(points: Point[], options?: Options): void;
 
+    /** 手绘开放折线（不闭合） */
+    polyline(points: Point[], options?: Options): void;
+
     /** Catmull-Rom 平滑曲线 */
     curve(points: Point[], options?: Options): void;
 
-    /** SVG Path 子集（支持 M/L/H/V/Q/C/Z） */
+    /** SVG Path 子集（支持 M/L/H/V/Q/C/S/T/Z，A 命令暂不支持） */
     path(d: string, options?: Options): void;
   }
 
   /** 创建渲染器实例 */
-  function canvas(el: HTMLCanvasElement, defaults?: Options): Sketchy;
+  function canvas(el: HTMLCanvasElement | CanvasRenderingContext2D, defaults?: Options): Sketchy;
 }
 
 export = sketchy;
