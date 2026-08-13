@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>sketchy.js 演示</title>
+<script src="sketchy.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    display: flex; flex-direction: column; align-items: center;
+    min-height: 100vh; background: #f9f7f2;
+    font-family: 'Segoe UI', system-ui, sans-serif; padding: 40px 20px;
+  }
+  h1 { color: #333; margin-bottom: 8px; }
+  p.sub { color: #888; margin-bottom: 30px; font-size: 14px; }
+  .row { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; margin-bottom: 30px; }
+  .card {
+    text-align: center; background: #fff; padding: 20px;
+    border-radius: 14px; box-shadow: 0 4px 20px rgba(0,0,0,.06);
+    transition: transform .2s;
+  }
+  .card:hover { transform: translateY(-4px); }
+  .card h3 { margin-top: 12px; color: #444; font-size: 15px; }
+  canvas { display: block; margin: 0 auto; }
+</style>
+</head>
+<body>
+
+<h1>✏️ sketchy.js</h1>
+<p class="sub">零依赖轻量手绘风格 Canvas 渲染库</p>
+
+<!-- 第一行：基础图形 -->
+<div class="row">
+  <div class="card">
+    <canvas id="c-line" width="200" height="120"></canvas>
+    <h3>line</h3>
+  </div>
+  <div class="card">
+    <canvas id="c-rect" width="200" height="120"></canvas>
+    <h3>rect · hachure</h3>
+  </div>
+  <div class="card">
+    <canvas id="c-circle" width="200" height="120"></canvas>
+    <h3>circle · solid</h3>
+  </div>
+  <div class="card">
+    <canvas id="c-ellipse" width="200" height="120"></canvas>
+    <h3>ellipse · cross-hatch</h3>
+  </div>
+</div>
+
+<!-- 第二行：高级图形 -->
+<div class="row">
+  <div class="card">
+    <canvas id="c-poly" width="200" height="120"></canvas>
+    <h3>polygon · zigzag</h3>
+  </div>
+  <div class="card">
+    <canvas id="c-curve" width="200" height="120"></canvas>
+    <h3>curve</h3>
+  </div>
+  <div class="card">
+    <canvas id="c-path" width="200" height="120"></canvas>
+    <h3>path · dots</h3>
+  </div>
+</div>
+
+<!-- 第三行：综合示例 -->
+<div class="row">
+  <div class="card">
+    <canvas id="c-sheep" width="300" height="300"></canvas>
+    <h3>🐑 综合示例：羊</h3>
+  </div>
+  <div class="card">
+    <canvas id="c-wolf" width="300" height="300"></canvas>
+    <h3>🐺 综合示例：狼</h3>
+  </div>
+</div>
+
+<script>
+// ===== 基础图形 =====
+const l = sketchy.canvas(document.getElementById('c-line'));
+l.line(20, 60, 180, 60, { stroke: '#e74c3c', strokeWidth: 3, seed: 1 });
+
+const r = sketchy.canvas(document.getElementById('c-rect'));
+r.rect(30, 20, 140, 80, { fill: '#3498db', fillStyle: 'hachure', stroke: '#2980b9', seed: 2 });
+
+const c = sketchy.canvas(document.getElementById('c-circle'));
+c.circle(100, 60, 80, { fill: '#f39c12', fillStyle: 'solid', stroke: '#e67e22', seed: 3 });
+
+const e = sketchy.canvas(document.getElementById('c-ellipse'));
+e.ellipse(100, 60, 160, 90, { fill: '#9b59b6', fillStyle: 'cross-hatch', stroke: '#8e44ad', seed: 4 });
+
+const p = sketchy.canvas(document.getElementById('c-poly'));
+p.polygon([[100,15],[170,90],[130,105],[70,105],[30,90]], { fill: '#2ecc71', fillStyle: 'zigzag', stroke: '#27ae60', seed: 5 });
+
+const cv = sketchy.canvas(document.getElementById('c-curve'));
+cv.curve([[20,90],[60,30],[100,80],[140,25],[180,70]], { stroke: '#16a085', strokeWidth: 3, seed: 6 });
+
+const pa = sketchy.canvas(document.getElementById('c-path'));
+pa.path('M 100 20 C 100 5, 60 5, 60 30 C 60 55, 100 75, 100 95 C 100 75, 140 55, 140 30 C 140 5, 100 5, 100 20 Z',
+  { fill: '#e91e63', fillStyle: 'dots', stroke: '#c2185b', hachureGap: 9, seed: 7 });
+
+// ===== 羊 =====
+const s = sketchy.canvas(document.getElementById('c-sheep'));
+const wool = { fill: '#ecf0f1', fillStyle: 'solid', stroke: '#bdc3c7', seed: 10 };
+[[150,170,70],[120,160,50],[180,160,50],[150,140,56],[140,190,46],[170,190,46]]
+  .forEach(([x,y,d]) => s.circle(x, y, d, wool));
+s.ellipse(100, 140, 40, 50, { fill: '#2c3e50', fillStyle: 'solid', seed: 11 });
+[[130,200,130,250],[145,205,145,255],[165,205,165,255],[180,200,180,250]]
+  .forEach(([x1,y1,x2,y2]) => s.line(x1,y1,x2,y2,{stroke:'#2c3e50',strokeWidth:3,seed:12}));
+s.circle(93, 135, 5, { fill: '#fff', fillStyle: 'solid', stroke: 'none', seed: 13 });
+
+// ===== 狼 =====
+const w = sketchy.canvas(document.getElementById('c-wolf'));
+w.path('M 60 180 Q 80 140 100 130 L 110 90 L 125 120 Q 160 125 200 130 Q 240 140 250 170 Q 240 200 220 200 L 210 250 L 190 250 L 195 210 L 120 210 L 115 250 L 95 250 L 100 200 Q 70 195 60 180 Z',
+  { fill: '#7f8c8d', fillStyle: 'hachure', stroke: '#555', seed: 20 });
+w.curve([[250,170],[270,150],[280,180],[260,190]], { stroke: '#555', strokeWidth: 2, seed: 21 });
+w.circle(115, 115, 6, { fill: '#fff', fillStyle: 'solid', stroke: '#333', seed: 22 });
+</script>
+</body>
+</html>

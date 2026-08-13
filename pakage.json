@@ -1,0 +1,28 @@
+{
+  "name": "sketchy-js",
+  "version": "1.0.0",
+  "description": "轻量级手绘风格 Canvas 渲染库",
+  "main": "sketchy.js",
+  "types": "sketchy.d.ts",
+  "files": [
+    "sketchy.js",
+    "sketchy.d.ts"
+  ],
+  "scripts": {
+    "test": "echo \"open index.html in browser\""
+  },
+  "keywords": [
+    "hand-drawn",
+    "sketchy",
+    "canvas",
+    "rough",
+    "doodle",
+    "zero-dependency"
+  ],
+  "author": "",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": ""
+  }
+}
