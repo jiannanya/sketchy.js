@@ -2,7 +2,10 @@
 
 > 零依赖轻量手绘风格 Canvas 渲染库
 
-**体积 < 10KB** · **零外部依赖** · **支持 UMD / CommonJS / ES Module**
+**gzip 后 < 8KB** · **零外部依赖** · **支持 UMD / CommonJS / ES Module**
+
+> v1.2 核心算法对照 [rough.js](https://github.com/rough-stuff/rough) 重写：三次贝塞尔画线、
+> `roughnessGain` 长线衰减、椭圆过冲双描边，手绘质感大幅提升。
 
 ---
 
@@ -52,9 +55,11 @@ const rc = sketchy.canvas(canvasElement, defaultOptions?);
 | `rect(x, y, w, h, opts)` | 左上角 + 宽高 | 手绘矩形 |
 | `circle(cx, cy, d, opts)` | 圆心 + 直径 | 手绘圆 |
 | `ellipse(cx, cy, w, h, opts)` | 圆心 + 宽高 | 手绘椭圆 |
-| `polygon(points, opts)` | `[[x,y], ...]` | 手绘多边形 |
+| `polygon(points, opts)` | `[[x,y], ...]` | 手绘多边形（自动闭合+填充） |
+| `polyline(points, opts)` | `[[x,y], ...]` | 开放折线（逐边直线，不闭合） |
 | `curve(points, opts)` | `[[x,y], ...]` | Catmull-Rom 平滑曲线 |
-| `path(d, opts)` | SVG path 字符串 | 支持 M/L/H/V/Q/C/Z |
+| `path(d, opts)` | SVG path 字符串 | 支持 M/L/H/V/Q/C/S/T/Z（A 暂不支持） |
+| `setOptions(opts)` | Options | 更新默认配置 |
 
 ### 配置项 (Options)
 
@@ -62,13 +67,20 @@ const rc = sketchy.canvas(canvasElement, defaultOptions?);
 |------|------|--------|------|
 | `stroke` | string | `'#333'` | 描边颜色，`'none'` 关闭 |
 | `strokeWidth` | number | `2` | 描边粗细 |
+| `strokePasses` | number | `2` | 描边冲程数（叠画次数） |
+| `disableMultiStroke` | boolean | `false` | 只画单冲程 |
 | `fill` | string/null | `null` | 填充颜色 |
 | `fillStyle` | string | `'hachure'` | 填充样式 |
-| `fillWeight` | number | `1.2` | 填充线粗细 |
+| `fillWeight` | number | `strokeWidth/2` | 填充线粗细 |
 | `hachureAngle` | number | `-41` | 填充线角度（度） |
-| `hachureGap` | number | `8` | 填充线间距 |
-| `roughness` | number | `1.2` | 抖动幅度（0~3） |
-| `bowing` | number | `1` | 线条弯曲度 |
+| `hachureGap` | number | `strokeWidth*4` | 填充线间距 |
+| `roughness` | number | `1` | 粗糙度（0=精确，越大越狂草） |
+| `bowing` | number | `1` | 线条弯曲度（0=直线） |
+| `maxRandomnessOffset` | number | `2` | 端点/控制点最大偏移基准 |
+| `curveTightness` | number | `0` | 曲线松紧度 |
+| `curveStepCount` | number | `9` | 曲线/椭圆采样步数 |
+| `curveFitting` | number | `0.95` | 椭圆拟合度 |
+| `preserveVertices` | boolean | `false` | 顶点精确（不抖动，便于拼接） |
 | `seed` | number | 随机 | 固定种子可复现效果 |
 
 ### 填充样式
