@@ -1,4 +1,4 @@
-# ✏️ sketchy.js
+# ✏️ ketchy.js
 
 > 零依赖轻量手绘风格 **Canvas / SVG** 渲染库 — 内核扎实，在描边与填充上更进一步。
 
@@ -24,7 +24,7 @@
 | **压感锥形笔触 `taper`** | 变宽描边，毛笔/钢笔提按 |
 | **随形排线 `contour` / `hachureCurve`** | 排线顺形状弯曲，鼓出体积明暗 |
 | **放射填充 `sunburst`** | 从形心发散的排线 |
-| **SVG 导出 `sketchy.svg()`** | 同一套 API 输出矢量字符串 |
+| **SVG 导出 `ketchy.svg()`** | 同一套 API 输出矢量字符串 |
 | **风格预设 `preset`** | 10 种一键风格 |
 | **autoSeed** | 同参数形状各异、整幅仍可复现 |
 
@@ -35,9 +35,9 @@
 ### 方式一：`<script>` 引入
 
 ```html
-<script src="sketchy.js"></script>
+<script src="ketchy.js"></script>
 <script>
-  const rc = sketchy.canvas(document.getElementById('myCanvas'));
+  const rc = ketchy.canvas(document.getElementById('myCanvas'));
   rc.circle(100, 100, 80, { fill: '#f39c12', fillStyle: 'hachure' });
 </script>
 ```
@@ -45,12 +45,12 @@
 ### 方式二：npm 安装
 
 ```bash
-npm install sketchy-js   # 发布后
+npm install ketchy-js   # 发布后
 ```
 
 ```javascript
-const sketchy = require('sketchy-js');   // CommonJS
-import sketchy from 'sketchy-js';        // ES Module
+const ketchy = require('ketchy-js');   // CommonJS
+import ketchy from 'ketchy-js';        // ES Module
 ```
 
 ---
@@ -61,10 +61,10 @@ import sketchy from 'sketchy-js';        // ES Module
 
 ```javascript
 // 渲染到 Canvas
-const rc = sketchy.canvas(canvasElement, defaultOptions?);
+const rc = ketchy.canvas(canvasElement, defaultOptions?);
 
 // 输出 SVG：绘图 API 与 canvas() 完全一致，最后取字符串
-const rs = sketchy.svg(width, height, defaultOptions?);
+const rs = ketchy.svg(width, height, defaultOptions?);
 rs.rect(20, 20, 100, 60, { fill: '#e74c3c', fillStyle: 'hachure' });
 const svgString = rs.toSVG({ background: '#fff' });
 ```
@@ -83,8 +83,8 @@ const svgString = rs.toSVG({ background: '#fff' });
 | `curve(points, opts)` | `[[x,y], ...]` | Catmull-Rom 平滑曲线 |
 | `path(d, opts)` | SVG path 字符串 | **支持 M/L/H/V/Q/C/S/T/A/Z（含相对命令，A 椭圆弧原生支持）**；填充支持多子路径 + 孔洞 |
 | `setOptions(opts)` | Options | 更新默认配置 |
-| `toSVG(opts)` | ToSVGOptions | 导出 SVG 字符串（仅 `sketchy.svg()` 实例） |
-| `clear()` | — | 清空已录制内容以复用实例（仅 `sketchy.svg()` 实例） |
+| `toSVG(opts)` | ToSVGOptions | 导出 SVG 字符串（仅 `ketchy.svg()` 实例） |
+| `clear()` | — | 清空已录制内容以复用实例（仅 `ketchy.svg()` 实例） |
 
 ### 配置项 (Options)
 
@@ -164,9 +164,9 @@ rc.rect(30, 30, 180, 120, {
 一行套用整套观感，其余显式选项仍可覆盖：
 
 ```javascript
-const rc = sketchy.canvas(cvs, { preset: 'comic', seed: 20 });
+const rc = ketchy.canvas(cvs, { preset: 'comic', seed: 20 });
 // 或取一份可再改的选项副本：
-const opts = sketchy.preset('ink', { strokeWidth: 8 });
+const opts = ketchy.preset('ink', { strokeWidth: 8 });
 ```
 
 | 预设 | 风格 |
@@ -182,16 +182,16 @@ const opts = sketchy.preset('ink', { strokeWidth: 8 });
 | `brush` | 钢笔：两端渐细的顺滑笔触 |
 | `blueprint` | 蓝图：蓝线 + 排线 |
 
-`sketchy.presets` 暴露完整预设表，`sketchy.preset(name, overrides?)` 返回叠加后的选项副本。
+`ketchy.presets` 暴露完整预设表，`ketchy.preset(name, overrides?)` 返回叠加后的选项副本。
 
 ---
 
 ## SVG 导出 ★v2.3
 
-`sketchy.svg(w, h)` 返回的实例绘图 API 与 `canvas()` 完全相同，最后 `toSVG()` 取矢量字符串：
+`ketchy.svg(w, h)` 返回的实例绘图 API 与 `canvas()` 完全相同，最后 `toSVG()` 取矢量字符串：
 
 ```javascript
-const rs = sketchy.svg(240, 180, { seed: 9 });
+const rs = ketchy.svg(240, 180, { seed: 9 });
 rs.circle(120, 90, 120, { fill: '#f39c12', fillStyle: 'sunburst' });
 rs.line(16, 166, 224, 166, { strokeLineDash: [9, 6] });
 const svg = rs.toSVG({ background: '#fff' });   // 可选 background / width / height
@@ -212,7 +212,7 @@ document.body.insertAdjacentHTML('beforeend', svg);
 
 ## TypeScript
 
-随包提供 `sketchy.d.ts`，含完整的 `Options` / `FillStyle` / `PresetName` 类型与方法签名。
+随包提供 `ketchy.d.ts`，含完整的 `Options` / `FillStyle` / `PresetName` 类型与方法签名。
 
 ---
 

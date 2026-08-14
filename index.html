@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>sketchy.js v2.4 演示</title>
-<script src="sketchy.js"></script>
+<title>ketchy.js v2.4 演示</title>
+<script src="ketchy.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -39,7 +39,7 @@
 </head>
 <body>
 
-<h1>✏️ sketchy.js <span style="color:#e67e22">v2.4</span></h1>
+<h1>✏️ ketchy.js <span style="color:#e67e22">v2.4</span></h1>
 <p class="sub">
   零依赖轻量手绘风格 <b>Canvas / SVG</b> 渲染库 · 内核扎实，表现力更进一步<br>
   逐段手绘 path（尖角保真）· 椭圆弧 arc · 多轮廓孔洞填充 · 压感锥形笔触 · 随形排线 · SVG 导出 · 风格预设
@@ -96,7 +96,7 @@
 <p class="tag">同一「小屋」在不同 preset 下 · 以及矢量 SVG 输出</p>
 <div class="row" id="preset-row"></div>
 <div class="row">
-  <div class="card"><div class="svgbox" id="svgbox"></div><h3>sketchy.svg() → toSVG()</h3><p class="desc">同套 API 输出矢量字符串</p></div>
+  <div class="card"><div class="svgbox" id="svgbox"></div><h3>ketchy.svg() → toSVG()</h3><p class="desc">同套 API 输出矢量字符串</p></div>
 </div>
 
 <!-- ========== 综合示例 ========== -->
@@ -108,7 +108,7 @@
   <div class="card"><canvas id="c-house" width="300" height="300"></canvas><h3>🏠 房子</h3><p class="desc">矩形 + 多边形 + 圆</p></div>
 </div>
 
-<footer>sketchy.js v2.4 · MIT License · gzip ~9KB · 零依赖 · Canvas / SVG</footer>
+<footer>ketchy.js v2.4 · MIT License · gzip ~9KB · 零依赖 · Canvas / SVG</footer>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -117,21 +117,21 @@ const TAU = Math.PI * 2;
 // ============================================================
 // 基础图形
 // ============================================================
-sketchy.canvas($('c-line')).line(20, 60, 180, 60, { stroke: '#e74c3c', strokeWidth: 3, seed: 1 });
-sketchy.canvas($('c-rect')).rect(30, 20, 140, 80, { fill: '#3498db', fillStyle: 'hachure', stroke: '#2980b9', seed: 2 });
-sketchy.canvas($('c-circle')).circle(100, 60, 80, { fill: '#f39c12', fillStyle: 'solid', stroke: '#e67e22', seed: 3 });
-sketchy.canvas($('c-ellipse')).ellipse(100, 60, 160, 90, { fill: '#9b59b6', fillStyle: 'cross-hatch', stroke: '#8e44ad', seed: 4 });
+ketchy.canvas($('c-line')).line(20, 60, 180, 60, { stroke: '#e74c3c', strokeWidth: 3, seed: 1 });
+ketchy.canvas($('c-rect')).rect(30, 20, 140, 80, { fill: '#3498db', fillStyle: 'hachure', stroke: '#2980b9', seed: 2 });
+ketchy.canvas($('c-circle')).circle(100, 60, 80, { fill: '#f39c12', fillStyle: 'solid', stroke: '#e67e22', seed: 3 });
+ketchy.canvas($('c-ellipse')).ellipse(100, 60, 160, 90, { fill: '#9b59b6', fillStyle: 'cross-hatch', stroke: '#8e44ad', seed: 4 });
 
 // ============================================================
 // 弧线与路径（v2 内核）
 // ============================================================
 // arc：上方开放弧 + 下方闭合扇形
-const arc = sketchy.canvas($('c-arc'));
+const arc = ketchy.canvas($('c-arc'));
 arc.arc(100, 45, 130, 90, Math.PI * 1.1, Math.PI * 1.9, false, { stroke: '#16a085', strokeWidth: 3, seed: 50 });
 arc.arc(100, 95, 90, 90, -Math.PI * 0.15, Math.PI * 0.75, true, { fill: '#f1c40f', fillStyle: 'hachure', stroke: '#d4ac0d', seed: 51 });
 
 // path 的 A 椭圆弧命令
-sketchy.canvas($('c-patharc')).path('M30,90 A70,55 0 0 1 170,90', { stroke: '#8e44ad', strokeWidth: 3, seed: 52 });
+ketchy.canvas($('c-patharc')).path('M30,90 A70,55 0 0 1 170,90', { stroke: '#8e44ad', strokeWidth: 3, seed: 52 });
 
 // 尖角保真：五角星
 const star = [];
@@ -139,23 +139,23 @@ for (let i = 0; i < 10; i++) {
   const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 22 : 52;
   star.push((100 + r * Math.cos(a)).toFixed(1) + ',' + (62 + r * Math.sin(a)).toFixed(1));
 }
-sketchy.canvas($('c-sharp')).path('M' + star.join(' L') + ' Z', { fill: '#e74c3c', fillStyle: 'hachure', stroke: '#c0392b', hachureGap: 6, seed: 53 });
+ketchy.canvas($('c-sharp')).path('M' + star.join(' L') + ' Z', { fill: '#e74c3c', fillStyle: 'hachure', stroke: '#c0392b', hachureGap: 6, seed: 53 });
 
 // even-odd 孔洞：外圆 + 反向内圆 = 圆环
-sketchy.canvas($('c-hole')).path(
+ketchy.canvas($('c-hole')).path(
   'M100,62 m-52,0 a52,52 0 1,0 104,0 a52,52 0 1,0 -104,0 M100,62 m-24,0 a24,24 0 1,1 48,0 a24,24 0 1,1 -48,0',
   { fill: '#2980b9', fillStyle: 'cross-hatch', stroke: '#1f5e8f', strokeWidth: 2, hachureGap: 7, seed: 54 });
 
 // ============================================================
 // 描边表现力
 // ============================================================
-sketchy.canvas($('c-dash')).rect(30, 25, 140, 70, { stroke: '#c0392b', strokeWidth: 2.5, strokeLineDash: [10, 7], fill: 'none', seed: 60 });
-const tp = sketchy.canvas($('c-taper'));
+ketchy.canvas($('c-dash')).rect(30, 25, 140, 70, { stroke: '#c0392b', strokeWidth: 2.5, strokeLineDash: [10, 7], fill: 'none', seed: 60 });
+const tp = ketchy.canvas($('c-taper'));
 tp.path('M20,80 C60,20 140,120 185,45', { taper: 0.5, strokeWidth: 9, stroke: '#2c3e50', seed: 61 });
-const rd = sketchy.canvas($('c-radius'));
+const rd = ketchy.canvas($('c-radius'));
 rd.rect(20, 25, 75, 70, { radius: 18, fill: '#3498db', fillStyle: 'solid', stroke: '#2471a3', seed: 62 });
 rd.polygon([[130,25],[180,45],[170,95],[120,90]], { radius: 14, fill: '#27ae60', fillStyle: 'hachure', stroke: '#1e874b', seed: 63 });
-sketchy.canvas($('c-ink'), { preset: 'ink', seed: 64 }).curve([[20,80],[70,35],[120,85],[180,40]]);
+ketchy.canvas($('c-ink'), { preset: 'ink', seed: 64 }).curve([[20,80],[70,35],[120,85],[180,40]]);
 
 // ============================================================
 // 填充样式一览（9 种）
@@ -168,16 +168,16 @@ FILLS.forEach((style, i) => {
   card.appendChild(cv);
   card.insertAdjacentHTML('beforeend', '<h3 style="font-size:13px">' + style + '</h3>');
   $('fill-row').appendChild(card);
-  sketchy.canvas(cv).circle(75, 52, 88, { fill: FCOL[i], fillStyle: style, stroke: '#555', strokeWidth: 2, hachureGap: 7, seed: 70 + i });
+  ketchy.canvas(cv).circle(75, 52, 88, { fill: FCOL[i], fillStyle: style, stroke: '#555', strokeWidth: 2, hachureGap: 7, seed: 70 + i });
 });
 
 // ============================================================
 // 随形排线 contour（v2.4）
 // ============================================================
-sketchy.canvas($('c-sphere')).circle(100, 70, 120, { fill: '#f39c12', fillStyle: 'contour', hachureCurve: 1.4, hachureAngle: 20, stroke: '#b9770e', strokeWidth: 2.5, hachureGap: 7, seed: 80 });
-sketchy.canvas($('c-leaf')).path('M30,120 C15,60 100,15 175,35 C130,105 80,120 30,120 Z', { fill: '#16a085', fillStyle: 'contour', hachureCurve: 1.1, stroke: '#0e6b56', strokeWidth: 2, hachureGap: 8, seed: 81 });
-sketchy.canvas($('c-heart')).path('M100,120 C40,78 45,30 80,30 C97,30 100,50 100,50 C100,50 103,30 120,30 C155,30 160,78 100,120 Z', { fill: '#e74c3c', fillStyle: 'contour', hachureCurve: 1.2, stroke: '#c0392b', strokeWidth: 2, hachureGap: 7, seed: 82 });
-const cc = sketchy.canvas($('c-curvecmp'));
+ketchy.canvas($('c-sphere')).circle(100, 70, 120, { fill: '#f39c12', fillStyle: 'contour', hachureCurve: 1.4, hachureAngle: 20, stroke: '#b9770e', strokeWidth: 2.5, hachureGap: 7, seed: 80 });
+ketchy.canvas($('c-leaf')).path('M30,120 C15,60 100,15 175,35 C130,105 80,120 30,120 Z', { fill: '#16a085', fillStyle: 'contour', hachureCurve: 1.1, stroke: '#0e6b56', strokeWidth: 2, hachureGap: 8, seed: 81 });
+ketchy.canvas($('c-heart')).path('M100,120 C40,78 45,30 80,30 C97,30 100,50 100,50 C100,50 103,30 120,30 C155,30 160,78 100,120 Z', { fill: '#e74c3c', fillStyle: 'contour', hachureCurve: 1.2, stroke: '#c0392b', strokeWidth: 2, hachureGap: 7, seed: 82 });
+const cc = ketchy.canvas($('c-curvecmp'));
 cc.circle(55, 70, 90, { fill: '#7f8c8d', fillStyle: 'hachure', hachureCurve: 0, stroke: '#4d5656', strokeWidth: 2, hachureGap: 8, seed: 83 });
 cc.circle(150, 70, 90, { fill: '#e67e22', fillStyle: 'contour', hachureCurve: 1.4, stroke: '#b9770e', strokeWidth: 2, hachureGap: 8, seed: 83 });
 
@@ -196,13 +196,13 @@ function drawHouse(rc){
   card.appendChild(cv);
   card.insertAdjacentHTML('beforeend', '<h3>preset: ' + p + '</h3>');
   $('preset-row').appendChild(card);
-  drawHouse(sketchy.canvas(cv, { preset: p, seed: 20 }));
+  drawHouse(ketchy.canvas(cv, { preset: p, seed: 20 }));
 });
 
 // ============================================================
 // SVG 导出：同套 API 输出矢量
 // ============================================================
-const S = sketchy.svg(200, 160, { seed: 9 });
+const S = ketchy.svg(200, 160, { seed: 9 });
 S.rect(20, 82, 76, 52, { fill: '#e74c3c', fillStyle: 'hachure', stroke: '#c0392b', strokeWidth: 2 });
 S.circle(140, 58, 66, { fill: '#f39c12', fillStyle: 'sunburst', hachureGap: 9, stroke: '#e67e22', strokeWidth: 2 });
 S.line(14, 144, 186, 144, { strokeLineDash: [9, 6], stroke: '#333', strokeWidth: 2 });
@@ -212,7 +212,7 @@ $('svgbox').innerHTML = S.toSVG({ background: '#fff' });
 // ============================================================
 // 综合示例：羊
 // ============================================================
-const s = sketchy.canvas($('c-sheep'));
+const s = ketchy.canvas($('c-sheep'));
 const wool = { fill: '#ecf0f1', fillStyle: 'solid', stroke: '#bdc3c7', seed: 10 };
 [[150,170,70],[120,160,50],[180,160,50],[150,140,56],[140,190,46],[170,190,46]].forEach(([x,y,d]) => s.circle(x, y, d, wool));
 s.ellipse(100, 140, 40, 50, { fill: '#2c3e50', fillStyle: 'solid', seed: 11 });
@@ -222,7 +222,7 @@ s.circle(93, 135, 5, { fill: '#fff', fillStyle: 'solid', stroke: 'none', seed: 1
 // ============================================================
 // 综合示例：狼
 // ============================================================
-const w = sketchy.canvas($('c-wolf'));
+const w = ketchy.canvas($('c-wolf'));
 w.path('M 60 180 Q 80 140 100 130 L 110 90 L 125 120 Q 160 125 200 130 Q 240 140 250 170 Q 240 200 220 200 L 210 250 L 190 250 L 195 210 L 120 210 L 115 250 L 95 250 L 100 200 Q 70 195 60 180 Z',
   { fill: '#7f8c8d', fillStyle: 'hachure', stroke: '#555', seed: 20 });
 w.curve([[250,170],[270,150],[280,180],[260,190]], { stroke: '#555', strokeWidth: 2, seed: 21 });
@@ -231,7 +231,7 @@ w.circle(115, 115, 6, { fill: '#fff', fillStyle: 'solid', stroke: '#333', seed: 
 // ============================================================
 // 综合示例：房子（带随形太阳）
 // ============================================================
-const h = sketchy.canvas($('c-house'));
+const h = ketchy.canvas($('c-house'));
 h.circle(250, 55, 60, { fill: '#f9d71c', fillStyle: 'contour', hachureCurve: 1.3, hachureGap: 6, stroke: '#e1b90a', seed: 29 });
 h.polygon([[150,40],[60,100],[240,100]], { fill: '#e74c3c', fillStyle: 'zigzag', stroke: '#c0392b', seed: 30 });
 h.rect(80, 100, 140, 100, { fill: '#fdf2e9', fillStyle: 'hachure', stroke: '#d35400', seed: 31 });

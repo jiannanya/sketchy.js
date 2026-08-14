@@ -1,5 +1,5 @@
 /**
- * sketchy.js v2.4.0
+ * ketchy.js v2.4.0
  * 零依赖轻量级手绘风格 Canvas 渲染库
  *
  * v2 相较 v1 的内核升级（第①段：强化路径/弧线能力）：
@@ -13,7 +13,7 @@
  *   · 描边虚线 strokeLineDash、圆角 radius（rect/polygon 手绘弧角）
  *   · 压感锥形笔触 taper：变宽描边（毛笔/钢笔提按）
  *   · 新增填充样式 dashed / zigzag-line / sunburst（放射），并支持 fillLineDash
- *   · SVG 导出（sketchy.svg(w,h) → toSVG()）、风格预设 presets、autoSeed 自增种子
+ *   · SVG 导出（ketchy.svg(w,h) → toSVG()）、风格预设 presets、autoSeed 自增种子
  *
  * v2.4 的填充随形（第③段收尾）：
  *   · 「排线随形」fillStyle:'contour' 或 hachureCurve>0 让排线顺形状弯曲，
@@ -27,7 +27,7 @@
  *   · 双冲程（base + overlay）叠画，overlay 用半幅偏移
  *
  * 用法：
- *   const rc = sketchy.canvas(document.getElementById('cvs'));
+ *   const rc = ketchy.canvas(document.getElementById('cvs'));
  *   rc.circle(100, 100, 80, { fill: '#f39c12', fillStyle: 'hachure' });
  *
  * @license MIT
@@ -36,7 +36,7 @@
   typeof exports === 'object' && typeof module !== 'undefined' ? factory(exports) :
   typeof define === 'function' && define.amd ? define(['exports'], factory) :
   (global = typeof globalThis !== 'undefined' ? globalThis : global || self,
-    factory(global.sketchy = global.sketchy || {}));
+    factory(global.ketchy = global.ketchy || {}));
 })(this, function (exports) {
   'use strict';
 
@@ -126,7 +126,7 @@
 
   /* ============ SVG 录制上下文（矢量导出） ============ */
   /**
-   * 一个「假 2D 上下文」：实现 Sketchy 实际用到的全部 ctx 方法，把每次
+   * 一个「假 2D 上下文」：实现 Ketchy 实际用到的全部 ctx 方法，把每次
    * fill()/stroke() 落成一条 <path>。因为整套手绘算法都经由 ctx，故录制它
    * 即可零改动地把任意图形导出为矢量 SVG（无需另起一套 SVG 分支）。
    */
@@ -189,7 +189,7 @@
       s += '/>';
       this.parts.push(s);
     }
-    // Sketchy 内部不会调用，但保留以兼容外部/未来
+    // Ketchy 内部不会调用，但保留以兼容外部/未来
     save() {} restore() {} scale() {} translate() {} rotate() {} clearRect() {}
     toSVG(opts) {
       opts = opts || {};
@@ -202,7 +202,7 @@
   }
 
   /* ============ 核心渲染器 ============ */
-  class Sketchy {
+  class Ketchy {
     constructor(ctx, defaults) {
       this.ctx = ctx.getContext ? ctx.getContext('2d') : ctx;
       defaults = defaults || {};
@@ -1385,13 +1385,13 @@
   }
 
   function canvas(el, defaults) {
-    return new Sketchy(el, defaults);
+    return new Ketchy(el, defaults);
   }
 
   /** 创建一个「输出 SVG」的绘制器：用法与 canvas 完全相同，最后 rc.toSVG() 取字符串 */
   function svg(width, height, defaults) {
     const rec = new SvgCtx(width, height);
-    const inst = new Sketchy(rec, defaults);
+    const inst = new Ketchy(rec, defaults);
     inst.svgCtx = rec;
     inst.toSVG = function (opts) { return rec.toSVG(opts); };
     inst.clear = function () { rec.clear(); return inst; };
@@ -1400,7 +1400,7 @@
 
   exports.canvas = canvas;
   exports.svg = svg;
-  exports.Sketchy = Sketchy;
+  exports.Ketchy = Ketchy;
   exports.presets = PRESETS;
   exports.preset = function (name, overrides) {
     return Object.assign({}, PRESETS[name] || {}, overrides || {});

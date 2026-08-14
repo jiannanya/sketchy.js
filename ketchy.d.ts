@@ -1,9 +1,9 @@
 /**
- * sketchy.js v2.4.0 - TypeScript Definitions
+ * ketchy.js v2.4.0 - TypeScript Definitions
  * 零依赖手绘风格 Canvas / SVG 渲染库
  */
 
-declare namespace sketchy {
+declare namespace ketchy {
 
   /**
    * 填充样式：
@@ -21,7 +21,7 @@ declare namespace sketchy {
     | 'solid' | 'hachure' | 'cross-hatch' | 'zigzag' | 'dots'
     | 'dashed' | 'zigzag-line' | 'sunburst' | 'contour';
 
-  /** 内置风格预设名（见 sketchy.presets） */
+  /** 内置风格预设名（见 ketchy.presets） */
   type PresetName =
     | 'default' | 'fine' | 'neat' | 'bold' | 'comic'
     | 'sketch' | 'wild' | 'ink' | 'brush' | 'blueprint';
@@ -114,7 +114,7 @@ declare namespace sketchy {
 
   type Point = [number, number] | { x: number; y: number };
 
-  class Sketchy {
+  class Ketchy {
     constructor(canvas: HTMLCanvasElement | CanvasRenderingContext2D | object, defaults?: Options);
 
     /** 更新默认配置 */
@@ -159,24 +159,24 @@ declare namespace sketchy {
      */
     path(d: string, options?: Options): void;
 
-    /* 仅 sketchy.svg(...) 创建的实例带有以下成员 */
+    /* 仅 ketchy.svg(...) 创建的实例带有以下成员 */
 
     /** 底层 SVG 录制上下文（一般无需直接使用） */
     svgCtx?: object;
     /** 导出当前累积图形为 SVG 字符串（仅 svg() 实例） */
     toSVG?(options?: ToSVGOptions): string;
     /** 清空已录制内容以复用同一实例（仅 svg() 实例） */
-    clear?(): Sketchy;
+    clear?(): Ketchy;
   }
 
   /** 创建 Canvas 渲染器实例 */
-  function canvas(el: HTMLCanvasElement | CanvasRenderingContext2D, defaults?: Options): Sketchy;
+  function canvas(el: HTMLCanvasElement | CanvasRenderingContext2D, defaults?: Options): Ketchy;
 
   /**
    * 创建「输出 SVG」的渲染器实例：绘制 API 与 canvas() 完全一致，
    * 最后调用实例的 toSVG() 取得矢量字符串。
    */
-  function svg(width: number, height: number, defaults?: Options): Sketchy;
+  function svg(width: number, height: number, defaults?: Options): Ketchy;
 
   /** 内置风格预设表 */
   const presets: Record<PresetName, Options>;
@@ -188,5 +188,5 @@ declare namespace sketchy {
   const version: string;
 }
 
-export = sketchy;
-export as namespace sketchy;
+export = ketchy;
+export as namespace ketchy;

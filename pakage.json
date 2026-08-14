@@ -1,12 +1,12 @@
 {
-  "name": "sketchy",
+  "name": "ketchy",
   "version": "1.2.0",
   "description": "零依赖轻量级手绘风格 Canvas 渲染库",
-  "main": "sketchy.js",
-  "types": "sketchy.d.ts",
+  "main": "ketchy.js",
+  "types": "ketchy.d.ts",
   "files": [
-    "sketchy.js",
-    "sketchy.d.ts"
+    "ketchy.js",
+    "ketchy.d.ts"
   ],
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
@@ -14,7 +14,7 @@
   "keywords": [
     "canvas",
     "hand-drawn",
-    "sketchy",
+    "ketchy",
     "drawing",
     "visualization"
   ],
@@ -22,6 +22,6 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/jiannaya/sketchy.git"
+    "url": "https://github.com/jiannaya/ketchy.git"
   }
 }
