@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>sketchy.js v1.2 演示</title>
+<title>sketchy.js v2.4 演示</title>
 <script src="sketchy.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -13,13 +13,17 @@
     font-family: 'Segoe UI', system-ui, sans-serif; padding: 40px 20px;
   }
   h1 { color: #333; margin-bottom: 8px; }
-  p.sub { color: #888; margin-bottom: 30px; font-size: 14px; text-align: center; max-width: 720px; }
+  p.sub { color: #888; margin-bottom: 10px; font-size: 14px; text-align: center; max-width: 760px; line-height: 1.7; }
+  .badges { color: #b7ad97; font-size: 12px; margin-bottom: 28px; letter-spacing: .3px; }
+  .badges b { color: #8a7f66; }
   h2.section {
     align-self: center; color: #555; font-size: 15px; font-weight: 600;
-    margin: 10px 0 18px; letter-spacing: .5px;
+    margin: 10px 0 6px; letter-spacing: .5px;
     border-bottom: 2px dashed #d8d3c8; padding-bottom: 4px;
   }
-  .row { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; margin-bottom: 30px; }
+  p.tag { color: #a99; font-size: 12px; margin-bottom: 18px; }
+  .new::after { content: 'v2'; background: #e67e22; color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 8px; margin-left: 8px; vertical-align: middle; }
+  .row { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; margin-bottom: 30px; max-width: 1000px; }
   .card {
     text-align: center; background: #fff; padding: 20px;
     border-radius: 14px; box-shadow: 0 4px 20px rgba(0,0,0,.06);
@@ -28,272 +32,207 @@
   .card:hover { transform: translateY(-4px); }
   .card h3 { margin-top: 12px; color: #444; font-size: 15px; }
   .card p.desc { color: #888; font-size: 12px; margin-top: 4px; }
-  canvas { display: block; margin: 0 auto; }
-  footer { color: #aaa; font-size: 12px; margin-top: 20px; }
+  canvas, .svgbox { display: block; margin: 0 auto; }
+  .svgbox svg { display: block; }
+  footer { color: #aaa; font-size: 12px; margin-top: 20px; text-align:center; }
 </style>
 </head>
 <body>
 
-<h1>✏️ sketchy.js v1.2</h1>
+<h1>✏️ sketchy.js <span style="color:#e67e22">v2.4</span></h1>
 <p class="sub">
-  零依赖轻量手绘风格 Canvas 渲染库 · 核心算法对照 rough.js 重写<br>
-  三次贝塞尔画线 · roughnessGain 长线衰减 · 椭圆过冲双描边 · 新增 maxRandomnessOffset / preserveVertices / disableMultiStroke
+  零依赖轻量手绘风格 <b>Canvas / SVG</b> 渲染库 · 内核扎实，表现力更进一步<br>
+  逐段手绘 path（尖角保真）· 椭圆弧 arc · 多轮廓孔洞填充 · 压感锥形笔触 · 随形排线 · SVG 导出 · 风格预设
 </p>
+<p class="badges">gzip ~9KB · <b>零依赖</b> · UMD / CommonJS / ES Module</p>
 
 <!-- ========== 基础图形 ========== -->
 <h2 class="section">基础图形</h2>
+<p class="tag">line · rect · circle · ellipse</p>
 <div class="row">
-  <div class="card">
-    <canvas id="c-line" width="200" height="120"></canvas>
-    <h3>line</h3>
-    <p class="desc">基础直线（贝塞尔手抖）</p>
-  </div>
-  <div class="card">
-    <canvas id="c-rect" width="200" height="120"></canvas>
-    <h3>rect · hachure</h3>
-    <p class="desc">矩形 + 排线填充</p>
-  </div>
-  <div class="card">
-    <canvas id="c-circle" width="200" height="120"></canvas>
-    <h3>circle · solid</h3>
-    <p class="desc">圆形 + 纯色填充</p>
-  </div>
-  <div class="card">
-    <canvas id="c-ellipse" width="200" height="120"></canvas>
-    <h3>ellipse · cross-hatch</h3>
-    <p class="desc">椭圆 + 交叉排线</p>
-  </div>
+  <div class="card"><canvas id="c-line" width="200" height="120"></canvas><h3>line</h3><p class="desc">基础直线（贝塞尔手抖）</p></div>
+  <div class="card"><canvas id="c-rect" width="200" height="120"></canvas><h3>rect · hachure</h3><p class="desc">矩形 + 排线填充</p></div>
+  <div class="card"><canvas id="c-circle" width="200" height="120"></canvas><h3>circle · solid</h3><p class="desc">圆 + 纯色填充</p></div>
+  <div class="card"><canvas id="c-ellipse" width="200" height="120"></canvas><h3>ellipse · cross-hatch</h3><p class="desc">椭圆 + 交叉排线</p></div>
 </div>
 
-<!-- ========== 高级图形 ========== -->
-<h2 class="section">高级图形</h2>
+<!-- ========== 弧线与路径（v2 内核） ========== -->
+<h2 class="section new">弧线与路径 · 扎实内核</h2>
+<p class="tag">arc 扇形 · path 的 A 椭圆弧 / 尖角保真 / even-odd 孔洞</p>
 <div class="row">
-  <div class="card">
-    <canvas id="c-poly" width="200" height="120"></canvas>
-    <h3>polygon · zigzag</h3>
-    <p class="desc">五边形 + 锯齿填充</p>
-  </div>
-  <div class="card">
-    <canvas id="c-curve" width="200" height="120"></canvas>
-    <h3>curve</h3>
-    <p class="desc">Catmull-Rom 平滑曲线</p>
-  </div>
-  <div class="card">
-    <canvas id="c-polyline" width="200" height="120"></canvas>
-    <h3>polyline</h3>
-    <p class="desc">开放折线（逐边直线）</p>
-  </div>
-  <div class="card">
-    <canvas id="c-path" width="200" height="120"></canvas>
-    <h3>path · dots</h3>
-    <p class="desc">SVG 路径 + 点状填充</p>
-  </div>
+  <div class="card"><canvas id="c-arc" width="200" height="120"></canvas><h3>arc · 弧 + 扇形</h3><p class="desc">开放弧 + 闭合可填充扇形</p></div>
+  <div class="card"><canvas id="c-patharc" width="200" height="120"></canvas><h3>path · A 椭圆弧</h3><p class="desc">SVG A 命令原生支持</p></div>
+  <div class="card"><canvas id="c-sharp" width="200" height="120"></canvas><h3>path · 尖角保真</h3><p class="desc">星形转角不被抹圆</p></div>
+  <div class="card"><canvas id="c-hole" width="200" height="120"></canvas><h3>path · 孔洞</h3><p class="desc">多轮廓 even-odd 挖空</p></div>
 </div>
 
-<!-- ========== 参数对比 ========== -->
-<h2 class="section">参数对比</h2>
+<!-- ========== 描边表现力 ========== -->
+<h2 class="section new">描边表现力</h2>
+<p class="tag">strokeLineDash 虚线 · taper 压感锥形笔触 · radius 手绘圆角</p>
 <div class="row">
-  <div class="card">
-    <canvas id="c-bowing" width="200" height="120"></canvas>
-    <h3>bowing</h3>
-    <p class="desc">弯曲度 0 / 1 / 3 / 5</p>
-  </div>
-  <div class="card">
-    <canvas id="c-strokepasses" width="200" height="120"></canvas>
-    <h3>strokePasses</h3>
-    <p class="desc">多冲程（2 vs 4）</p>
-  </div>
-  <div class="card">
-    <canvas id="c-roughness" width="200" height="120"></canvas>
-    <h3>roughness</h3>
-    <p class="desc">粗糙度 0.5 / 3 对比</p>
-  </div>
+  <div class="card"><canvas id="c-dash" width="200" height="120"></canvas><h3>strokeLineDash</h3><p class="desc">手绘感虚线描边</p></div>
+  <div class="card"><canvas id="c-taper" width="200" height="120"></canvas><h3>taper · 毛笔/钢笔</h3><p class="desc">两端渐细的变宽笔触</p></div>
+  <div class="card"><canvas id="c-radius" width="200" height="120"></canvas><h3>radius · 圆角</h3><p class="desc">rect / polygon 手绘弧角</p></div>
+  <div class="card"><canvas id="c-ink" width="200" height="120"></canvas><h3>preset: ink</h3><p class="desc">柳叶书法笔锋</p></div>
 </div>
 
-<!-- ========== v1.2 新增选项（对照 rough.js） ========== -->
-<h2 class="section">v1.2 新增选项 · 对照 rough.js</h2>
+<!-- ========== 填充样式一览（9 种） ========== -->
+<h2 class="section new">填充样式 · 9 种</h2>
+<p class="tag">solid · hachure · cross-hatch · zigzag · dots · dashed · zigzag-line · sunburst · contour</p>
+<div class="row" id="fill-row"></div>
+
+<!-- ========== 随形排线 contour（v2.4） ========== -->
+<h2 class="section new">随形排线 contour · v2.4 独有</h2>
+<p class="tag">排线顺形状弯曲，嵌套成体积明暗 — 让平面填充读出立体感</p>
 <div class="row">
-  <div class="card">
-    <canvas id="c-maxrand" width="200" height="120"></canvas>
-    <h3>maxRandomnessOffset</h3>
-    <p class="desc">端点偏移基准 1 vs 5</p>
-  </div>
-  <div class="card">
-    <canvas id="c-preserve" width="200" height="120"></canvas>
-    <h3>preserveVertices</h3>
-    <p class="desc">顶点抖动 vs 顶点精确</p>
-  </div>
-  <div class="card">
-    <canvas id="c-multistroke" width="200" height="120"></canvas>
-    <h3>disableMultiStroke</h3>
-    <p class="desc">双冲程 vs 单冲程</p>
-  </div>
-  <div class="card">
-    <canvas id="c-steps" width="200" height="120"></canvas>
-    <h3>curveStepCount</h3>
-    <p class="desc">椭圆采样 4 vs 20</p>
-  </div>
+  <div class="card"><canvas id="c-sphere" width="200" height="140"></canvas><h3>球体明暗</h3><p class="desc">contour + hachureAngle 做光照</p></div>
+  <div class="card"><canvas id="c-leaf" width="200" height="140"></canvas><h3>叶片</h3><p class="desc">path + contour 立体感</p></div>
+  <div class="card"><canvas id="c-heart" width="200" height="140"></canvas><h3>心形</h3><p class="desc">随形排线鼓起</p></div>
+  <div class="card"><canvas id="c-curvecmp" width="200" height="140"></canvas><h3>直线 vs 随形</h3><p class="desc">hachureCurve 0 → 1.4</p></div>
 </div>
 
-<!-- ========== setOptions & 填充样式 ========== -->
-<h2 class="section">默认样式 & 填充一览</h2>
+<!-- ========== 风格预设 & SVG 导出 ========== -->
+<h2 class="section new">风格预设 & SVG 导出</h2>
+<p class="tag">同一「小屋」在不同 preset 下 · 以及矢量 SVG 输出</p>
+<div class="row" id="preset-row"></div>
 <div class="row">
-  <div class="card">
-    <canvas id="c-setoptions" width="200" height="120"></canvas>
-    <h3>setOptions</h3>
-    <p class="desc">动态切换默认样式</p>
-  </div>
-  <div class="card">
-    <canvas id="c-fillstyles" width="200" height="120"></canvas>
-    <h3>fillStyle 一览</h3>
-    <p class="desc">五种填充样式</p>
-  </div>
+  <div class="card"><div class="svgbox" id="svgbox"></div><h3>sketchy.svg() → toSVG()</h3><p class="desc">同套 API 输出矢量字符串</p></div>
 </div>
 
 <!-- ========== 综合示例 ========== -->
 <h2 class="section">综合示例</h2>
+<p class="tag">多图元组合场景</p>
 <div class="row">
-  <div class="card">
-    <canvas id="c-sheep" width="300" height="300"></canvas>
-    <h3>🐑 羊</h3>
-    <p class="desc">circle + line 组合</p>
-  </div>
-  <div class="card">
-    <canvas id="c-wolf" width="300" height="300"></canvas>
-    <h3>🐺 狼</h3>
-    <p class="desc">path + curve 组合</p>
-  </div>
-  <div class="card">
-    <canvas id="c-house" width="300" height="300"></canvas>
-    <h3>🏠 房子</h3>
-    <p class="desc">矩形 + 多边形 + 圆</p>
-  </div>
+  <div class="card"><canvas id="c-sheep" width="300" height="300"></canvas><h3>🐑 羊</h3><p class="desc">circle + line 组合</p></div>
+  <div class="card"><canvas id="c-wolf" width="300" height="300"></canvas><h3>🐺 狼</h3><p class="desc">path + curve 组合</p></div>
+  <div class="card"><canvas id="c-house" width="300" height="300"></canvas><h3>🏠 房子</h3><p class="desc">矩形 + 多边形 + 圆</p></div>
 </div>
 
-<footer>sketchy.js · MIT License · gzip &lt; 8KB · 零依赖</footer>
+<footer>sketchy.js v2.4 · MIT License · gzip ~9KB · 零依赖 · Canvas / SVG</footer>
 
 <script>
+const $ = id => document.getElementById(id);
+const TAU = Math.PI * 2;
+
 // ============================================================
 // 基础图形
 // ============================================================
-const l = sketchy.canvas(document.getElementById('c-line'));
-l.line(20, 60, 180, 60, { stroke: '#e74c3c', strokeWidth: 3, seed: 1 });
-
-const r = sketchy.canvas(document.getElementById('c-rect'));
-r.rect(30, 20, 140, 80, { fill: '#3498db', fillStyle: 'hachure', stroke: '#2980b9', seed: 2 });
-
-const c = sketchy.canvas(document.getElementById('c-circle'));
-c.circle(100, 60, 80, { fill: '#f39c12', fillStyle: 'solid', stroke: '#e67e22', seed: 3 });
-
-const e = sketchy.canvas(document.getElementById('c-ellipse'));
-e.ellipse(100, 60, 160, 90, { fill: '#9b59b6', fillStyle: 'cross-hatch', stroke: '#8e44ad', seed: 4 });
+sketchy.canvas($('c-line')).line(20, 60, 180, 60, { stroke: '#e74c3c', strokeWidth: 3, seed: 1 });
+sketchy.canvas($('c-rect')).rect(30, 20, 140, 80, { fill: '#3498db', fillStyle: 'hachure', stroke: '#2980b9', seed: 2 });
+sketchy.canvas($('c-circle')).circle(100, 60, 80, { fill: '#f39c12', fillStyle: 'solid', stroke: '#e67e22', seed: 3 });
+sketchy.canvas($('c-ellipse')).ellipse(100, 60, 160, 90, { fill: '#9b59b6', fillStyle: 'cross-hatch', stroke: '#8e44ad', seed: 4 });
 
 // ============================================================
-// 高级图形
+// 弧线与路径（v2 内核）
 // ============================================================
-const p = sketchy.canvas(document.getElementById('c-poly'));
-p.polygon([[100,15],[170,90],[130,105],[70,105],[30,90]], { fill: '#2ecc71', fillStyle: 'zigzag', stroke: '#27ae60', seed: 5 });
+// arc：上方开放弧 + 下方闭合扇形
+const arc = sketchy.canvas($('c-arc'));
+arc.arc(100, 45, 130, 90, Math.PI * 1.1, Math.PI * 1.9, false, { stroke: '#16a085', strokeWidth: 3, seed: 50 });
+arc.arc(100, 95, 90, 90, -Math.PI * 0.15, Math.PI * 0.75, true, { fill: '#f1c40f', fillStyle: 'hachure', stroke: '#d4ac0d', seed: 51 });
 
-const cv = sketchy.canvas(document.getElementById('c-curve'));
-cv.curve([[20,90],[60,30],[100,80],[140,25],[180,70]], { stroke: '#16a085', strokeWidth: 3, seed: 6 });
+// path 的 A 椭圆弧命令
+sketchy.canvas($('c-patharc')).path('M30,90 A70,55 0 0 1 170,90', { stroke: '#8e44ad', strokeWidth: 3, seed: 52 });
 
-const pl = sketchy.canvas(document.getElementById('c-polyline'));
-pl.polyline([[20,90],[60,30],[100,80],[140,25],[180,70]], { stroke: '#d35400', strokeWidth: 3, seed: 8 });
+// 尖角保真：五角星
+const star = [];
+for (let i = 0; i < 10; i++) {
+  const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 22 : 52;
+  star.push((100 + r * Math.cos(a)).toFixed(1) + ',' + (62 + r * Math.sin(a)).toFixed(1));
+}
+sketchy.canvas($('c-sharp')).path('M' + star.join(' L') + ' Z', { fill: '#e74c3c', fillStyle: 'hachure', stroke: '#c0392b', hachureGap: 6, seed: 53 });
 
-const pa = sketchy.canvas(document.getElementById('c-path'));
-pa.path('M 100 20 C 100 5, 60 5, 60 30 C 60 55, 100 75, 100 95 C 100 75, 140 55, 140 30 C 140 5, 100 5, 100 20 Z',
-  { fill: '#e91e63', fillStyle: 'dots', stroke: '#c2185b', hachureGap: 9, seed: 7 });
-
-// ============================================================
-// 参数对比
-// ============================================================
-
-// bowing：弯曲度 0 / 1 / 3 / 5
-const bw = sketchy.canvas(document.getElementById('c-bowing'));
-bw.line(20, 25, 180, 25, { stroke: '#8e44ad', strokeWidth: 3, bowing: 0, seed: 9 });
-bw.line(20, 55, 180, 55, { stroke: '#8e44ad', strokeWidth: 3, bowing: 1, seed: 9 });
-bw.line(20, 85, 180, 85, { stroke: '#8e44ad', strokeWidth: 3, bowing: 3, seed: 9 });
-bw.line(20, 110, 180, 110, { stroke: '#8e44ad', strokeWidth: 3, bowing: 5, seed: 9 });
-
-// strokePasses：上 2 遍，下 4 遍
-const sp = sketchy.canvas(document.getElementById('c-strokepasses'));
-sp.line(20, 40, 180, 40, { stroke: '#34495e', strokeWidth: 2, strokePasses: 2, seed: 11 });
-sp.line(20, 85, 180, 85, { stroke: '#34495e', strokeWidth: 2, strokePasses: 4, seed: 11 });
-
-// roughness：左 0.5，右 3
-const rg = sketchy.canvas(document.getElementById('c-roughness'));
-rg.rect(20, 25, 70, 70, { stroke: '#c0392b', strokeWidth: 2, roughness: 0.5, fill: '#f5b7b1', fillStyle: 'hachure', seed: 12 });
-rg.rect(110, 25, 70, 70, { stroke: '#c0392b', strokeWidth: 2, roughness: 3, fill: '#f5b7b1', fillStyle: 'hachure', seed: 12 });
+// even-odd 孔洞：外圆 + 反向内圆 = 圆环
+sketchy.canvas($('c-hole')).path(
+  'M100,62 m-52,0 a52,52 0 1,0 104,0 a52,52 0 1,0 -104,0 M100,62 m-24,0 a24,24 0 1,1 48,0 a24,24 0 1,1 -48,0',
+  { fill: '#2980b9', fillStyle: 'cross-hatch', stroke: '#1f5e8f', strokeWidth: 2, hachureGap: 7, seed: 54 });
 
 // ============================================================
-// v1.2 新增选项（对照 rough.js）
+// 描边表现力
 // ============================================================
-
-// maxRandomnessOffset：端点/控制点最大偏移基准
-const mr = sketchy.canvas(document.getElementById('c-maxrand'));
-mr.circle(60, 60, 80, { stroke: '#2980b9', strokeWidth: 2, maxRandomnessOffset: 1, seed: 40 });
-mr.circle(150, 60, 80, { stroke: '#2980b9', strokeWidth: 2, maxRandomnessOffset: 5, seed: 40 });
-
-// preserveVertices：左侧顶点抖动（转角有开口），右侧顶点精确（转角闭合）
-const pv = sketchy.canvas(document.getElementById('c-preserve'));
-pv.polygon([[20,30],[85,30],[85,95],[20,95]], { stroke: '#27ae60', strokeWidth: 2, roughness: 2.4, preserveVertices: false, seed: 41 });
-pv.polygon([[115,30],[180,30],[180,95],[115,95]], { stroke: '#27ae60', strokeWidth: 2, roughness: 2.4, preserveVertices: true, seed: 41 });
-
-// disableMultiStroke：左双冲程（默认），右单冲程
-const ms = sketchy.canvas(document.getElementById('c-multistroke'));
-ms.rect(20, 25, 70, 70, { stroke: '#e67e22', strokeWidth: 2, disableMultiStroke: false, seed: 42 });
-ms.rect(110, 25, 70, 70, { stroke: '#e67e22', strokeWidth: 2, disableMultiStroke: true, seed: 42 });
-
-// curveStepCount：椭圆采样步数，越大越平滑
-const st = sketchy.canvas(document.getElementById('c-steps'));
-st.ellipse(60, 60, 80, 80, { stroke: '#8e44ad', strokeWidth: 2, curveStepCount: 4, seed: 43 });
-st.ellipse(150, 60, 80, 80, { stroke: '#8e44ad', strokeWidth: 2, curveStepCount: 20, seed: 43 });
+sketchy.canvas($('c-dash')).rect(30, 25, 140, 70, { stroke: '#c0392b', strokeWidth: 2.5, strokeLineDash: [10, 7], fill: 'none', seed: 60 });
+const tp = sketchy.canvas($('c-taper'));
+tp.path('M20,80 C60,20 140,120 185,45', { taper: 0.5, strokeWidth: 9, stroke: '#2c3e50', seed: 61 });
+const rd = sketchy.canvas($('c-radius'));
+rd.rect(20, 25, 75, 70, { radius: 18, fill: '#3498db', fillStyle: 'solid', stroke: '#2471a3', seed: 62 });
+rd.polygon([[130,25],[180,45],[170,95],[120,90]], { radius: 14, fill: '#27ae60', fillStyle: 'hachure', stroke: '#1e874b', seed: 63 });
+sketchy.canvas($('c-ink'), { preset: 'ink', seed: 64 }).curve([[20,80],[70,35],[120,85],[180,40]]);
 
 // ============================================================
-// setOptions 动态更新默认样式
+// 填充样式一览（9 种）
 // ============================================================
-const so = sketchy.canvas(document.getElementById('c-setoptions'), { stroke: '#2c3e50', strokeWidth: 2, fillStyle: 'hachure' });
-so.rect(20, 25, 70, 70, { fill: '#3498db', seed: 14 });
-so.setOptions({ fillStyle: 'solid', strokeWidth: 4, stroke: '#e74c3c' });
-so.rect(110, 25, 70, 70, { fill: '#f39c12', seed: 15 });
-
-// ============================================================
-// 五种填充样式一览
-// ============================================================
-const fs = sketchy.canvas(document.getElementById('c-fillstyles'));
-const styles = ['solid', 'hachure', 'cross-hatch', 'zigzag', 'dots'];
-const colors = ['#e74c3c', '#3498db', '#9b59b6', '#2ecc71', '#f39c12'];
-styles.forEach((style, i) => {
-  const x = 30 + (i % 3) * 55;
-  const y = 30 + Math.floor(i / 3) * 60;
-  fs.circle(x, y, 35, { fill: colors[i], fillStyle: style, stroke: '#555', seed: 16 + i });
+const FILLS = ['solid','hachure','cross-hatch','zigzag','dots','dashed','zigzag-line','sunburst','contour'];
+const FCOL  = ['#e74c3c','#3498db','#9b59b6','#2ecc71','#f39c12','#1abc9c','#e67e22','#f1c40f','#e84393'];
+FILLS.forEach((style, i) => {
+  const card = document.createElement('div'); card.className = 'card';
+  const cv = document.createElement('canvas'); cv.width = 150; cv.height = 110;
+  card.appendChild(cv);
+  card.insertAdjacentHTML('beforeend', '<h3 style="font-size:13px">' + style + '</h3>');
+  $('fill-row').appendChild(card);
+  sketchy.canvas(cv).circle(75, 52, 88, { fill: FCOL[i], fillStyle: style, stroke: '#555', strokeWidth: 2, hachureGap: 7, seed: 70 + i });
 });
+
+// ============================================================
+// 随形排线 contour（v2.4）
+// ============================================================
+sketchy.canvas($('c-sphere')).circle(100, 70, 120, { fill: '#f39c12', fillStyle: 'contour', hachureCurve: 1.4, hachureAngle: 20, stroke: '#b9770e', strokeWidth: 2.5, hachureGap: 7, seed: 80 });
+sketchy.canvas($('c-leaf')).path('M30,120 C15,60 100,15 175,35 C130,105 80,120 30,120 Z', { fill: '#16a085', fillStyle: 'contour', hachureCurve: 1.1, stroke: '#0e6b56', strokeWidth: 2, hachureGap: 8, seed: 81 });
+sketchy.canvas($('c-heart')).path('M100,120 C40,78 45,30 80,30 C97,30 100,50 100,50 C100,50 103,30 120,30 C155,30 160,78 100,120 Z', { fill: '#e74c3c', fillStyle: 'contour', hachureCurve: 1.2, stroke: '#c0392b', strokeWidth: 2, hachureGap: 7, seed: 82 });
+const cc = sketchy.canvas($('c-curvecmp'));
+cc.circle(55, 70, 90, { fill: '#7f8c8d', fillStyle: 'hachure', hachureCurve: 0, stroke: '#4d5656', strokeWidth: 2, hachureGap: 8, seed: 83 });
+cc.circle(150, 70, 90, { fill: '#e67e22', fillStyle: 'contour', hachureCurve: 1.4, stroke: '#b9770e', strokeWidth: 2, hachureGap: 8, seed: 83 });
+
+// ============================================================
+// 风格预设：同一小屋
+// ============================================================
+function drawHouse(rc){
+  rc.rect(38, 78, 118, 68, { fill: '#f1c40f', fillStyle: 'hachure' });
+  rc.polygon([[28,78],[97,34],[166,78]], { fill: '#e67e22', fillStyle: 'cross-hatch' });
+  rc.rect(66, 104, 30, 42, { fill: '#8e44ad', fillStyle: 'solid' });
+  rc.circle(128, 110, 24, { fill: '#3498db', fillStyle: 'hachure' });
+}
+['comic','sketch','bold','blueprint'].forEach(p => {
+  const card = document.createElement('div'); card.className = 'card';
+  const cv = document.createElement('canvas'); cv.width = 200; cv.height = 160;
+  card.appendChild(cv);
+  card.insertAdjacentHTML('beforeend', '<h3>preset: ' + p + '</h3>');
+  $('preset-row').appendChild(card);
+  drawHouse(sketchy.canvas(cv, { preset: p, seed: 20 }));
+});
+
+// ============================================================
+// SVG 导出：同套 API 输出矢量
+// ============================================================
+const S = sketchy.svg(200, 160, { seed: 9 });
+S.rect(20, 82, 76, 52, { fill: '#e74c3c', fillStyle: 'hachure', stroke: '#c0392b', strokeWidth: 2 });
+S.circle(140, 58, 66, { fill: '#f39c12', fillStyle: 'sunburst', hachureGap: 9, stroke: '#e67e22', strokeWidth: 2 });
+S.line(14, 144, 186, 144, { strokeLineDash: [9, 6], stroke: '#333', strokeWidth: 2 });
+S.path('M16,40 C50,12 92,60 132,30', { taper: 0.45, strokeWidth: 7, stroke: '#2c3e50' });
+$('svgbox').innerHTML = S.toSVG({ background: '#fff' });
 
 // ============================================================
 // 综合示例：羊
 // ============================================================
-const s = sketchy.canvas(document.getElementById('c-sheep'));
+const s = sketchy.canvas($('c-sheep'));
 const wool = { fill: '#ecf0f1', fillStyle: 'solid', stroke: '#bdc3c7', seed: 10 };
-[[150,170,70],[120,160,50],[180,160,50],[150,140,56],[140,190,46],[170,190,46]]
-  .forEach(([x,y,d]) => s.circle(x, y, d, wool));
+[[150,170,70],[120,160,50],[180,160,50],[150,140,56],[140,190,46],[170,190,46]].forEach(([x,y,d]) => s.circle(x, y, d, wool));
 s.ellipse(100, 140, 40, 50, { fill: '#2c3e50', fillStyle: 'solid', seed: 11 });
-[[130,200,130,250],[145,205,145,255],[165,205,165,255],[180,200,180,250]]
-  .forEach(([x1,y1,x2,y2]) => s.line(x1,y1,x2,y2,{stroke:'#2c3e50',strokeWidth:3,seed:12}));
+[[130,200,130,250],[145,205,145,255],[165,205,165,255],[180,200,180,250]].forEach(([x1,y1,x2,y2]) => s.line(x1,y1,x2,y2,{stroke:'#2c3e50',strokeWidth:3,seed:12}));
 s.circle(93, 135, 5, { fill: '#fff', fillStyle: 'solid', stroke: 'none', seed: 13 });
 
 // ============================================================
 // 综合示例：狼
 // ============================================================
-const w = sketchy.canvas(document.getElementById('c-wolf'));
+const w = sketchy.canvas($('c-wolf'));
 w.path('M 60 180 Q 80 140 100 130 L 110 90 L 125 120 Q 160 125 200 130 Q 240 140 250 170 Q 240 200 220 200 L 210 250 L 190 250 L 195 210 L 120 210 L 115 250 L 95 250 L 100 200 Q 70 195 60 180 Z',
   { fill: '#7f8c8d', fillStyle: 'hachure', stroke: '#555', seed: 20 });
 w.curve([[250,170],[270,150],[280,180],[260,190]], { stroke: '#555', strokeWidth: 2, seed: 21 });
 w.circle(115, 115, 6, { fill: '#fff', fillStyle: 'solid', stroke: '#333', seed: 22 });
 
 // ============================================================
-// 综合示例：房子
+// 综合示例：房子（带随形太阳）
 // ============================================================
-const h = sketchy.canvas(document.getElementById('c-house'));
+const h = sketchy.canvas($('c-house'));
+h.circle(250, 55, 60, { fill: '#f9d71c', fillStyle: 'contour', hachureCurve: 1.3, hachureGap: 6, stroke: '#e1b90a', seed: 29 });
 h.polygon([[150,40],[60,100],[240,100]], { fill: '#e74c3c', fillStyle: 'zigzag', stroke: '#c0392b', seed: 30 });
 h.rect(80, 100, 140, 100, { fill: '#fdf2e9', fillStyle: 'hachure', stroke: '#d35400', seed: 31 });
 h.rect(130, 150, 40, 50, { fill: '#8b4513', fillStyle: 'solid', stroke: '#5d2e0c', seed: 32 });
